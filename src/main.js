@@ -167,6 +167,7 @@ function renderLobby() {
     return `<button class="lv ${open ? '' : 'locked'} ${l.id === selected ? 'sel' : ''}" data-id="${l.id}" ${open ? '' : 'disabled'}><b>${l.code}</b>${open ? esc(l.name) : '🔒 gesperrt'}<div class="s">${d ? '★'.repeat(d.stars) + '☆'.repeat(3 - d.stars) : '&nbsp;'}</div></button>`;
   }).join('')}</div>`).join('');
   for (const b of document.querySelectorAll('.lv')) b.onclick = () => { if (b.disabled) return; sfx.click(); link.send({ t: 'select', levelId: +b.dataset.id }); };
+  for (const b of document.querySelectorAll('.lv')) b.ondblclick = () => { if (b.disabled) return; link.send({ t: 'start', levelId: +b.dataset.id }); };
   // Info
   const L = LEVELS[selected];
   const counts = {};
