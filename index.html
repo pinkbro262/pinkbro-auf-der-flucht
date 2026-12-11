@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PinkBro: Auf der Flucht</title>
+  <meta name="description" content="Ein 3D-Koop-Plattformspiel für zwei: Fangt gemeinsam die flüchtigen PinkBros!" />
+  <link rel="icon" href="./favicon.png" />
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- Titelbildschirm -->
+  <section id="title" class="screen">
+    <div class="panel titlePanel">
+      <img id="logoBro" alt="" />
+      <h1>PinkBro<span>Auf der Flucht</span></h1>
+      <p class="lead">Die PinkBros sind ausgebüxt! Jagt sie zu zweit durch 20 Level in fünf Welten – mit Netz, Scanner, Köder und Greifhaken.</p>
+      <div id="invited" class="invited hidden"></div>
+      <div id="resume" class="invited hidden"></div>
+      <label class="field">Dein Name <input id="nameIn" maxlength="16" placeholder="z. B. Alex" /></label>
+      <div class="row">
+        <button id="btnCreate" class="primary">🏠 Raum erstellen</button>
+        <button id="btnSolo">🎯 Allein üben</button>
+      </div>
+      <div class="row joinRow">
+        <input id="codeIn" maxlength="5" placeholder="RAUMCODE" autocomplete="off" />
+        <button id="btnJoin">🚪 Beitreten</button>
+      </div>
+      <p id="srvStatus" class="srv">Prüfe Koop-Server…</p>
+      <p class="small">Steuerung: Tastatur &amp; Maus · Am besten in Chrome, Edge oder Firefox · <a href="#" id="creditsLink">Credits</a></p>
+    </div>
+  </section>
+
+  <!-- Lobby -->
+  <section id="lobby" class="screen hidden">
+    <div class="panel lobbyPanel">
+      <div class="lobbyHead">
+        <div>
+          <h2>Raum <span id="roomCode" class="code">-----</span></h2>
+          <div class="row">
+            <button id="btnCopy" class="small">🔗 Einladungslink kopieren</button>
+            <button id="btnCopyCode" class="small ghost">Code kopieren</button>
+            <span id="copyOk" class="ok hidden">Kopiert!</span>
+          </div>
+          <p class="small" id="inviteHelp">Schick den Link an deine Mitspielerin oder deinen Mitspieler – sie öffnen ihn einfach im eigenen Browser.</p>
+        </div>
+        <div id="team" class="team"></div>
+      </div>
+      <div class="lobbyBody">
+        <div id="levelGrid" class="levelGrid"></div>
+        <aside id="levelInfo" class="levelInfo"></aside>
+      </div>
+      <div class="row end">
+        <button id="btnLeave" class="ghost">Raum verlassen</button>
+        <button id="btnSwapL">🔄 Rollen tauschen</button>
+        <button id="btnStart" class="primary big">Los geht's! ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-tl"><div id="lvlCode"></div><div id="lvlName"></div><div id="lvlTask"></div><div id="timer">0:00</div></div>
+    <div class="hud-tr"><div class="catch"><span>Gefangen</span><b id="catchN">0/0</b></div><div id="roster"></div></div>
+    <div class="hud-bl"><div id="roleBadge" class="role"></div><div id="partner"></div><div class="keys">E Aktion · F Scheuchen · Q Ping · T Rollen tauschen · Tab Hilfe</div></div>
+    <div id="gadgets" class="hud-bc"></div>
+    <div id="crosshair"></div>
+    <div id="prompt" class="hidden"></div>
+    <div id="big" class="big"></div>
+    <div id="toasts"></div>
+    <div id="tip" class="hidden"></div>
+    <div id="hint" class="hidden"></div>
+    <div id="labels"></div>
+    <div id="partnerArrow" class="hidden"><div class="arr">➤</div><div class="n"></div></div>
+    <div id="lockHint" class="hidden">Klicke ins Bild, um Kamera &amp; Gadgets zu steuern</div>
+    <div id="help" class="hidden">
+      <h3>Steuerung</h3>
+      <table>
+        <tr><td>WASD</td><td>Laufen (Shift: sprinten)</td></tr>
+        <tr><td>Maus / Pfeiltasten</td><td>Kamera drehen · Mausrad: Zoom</td></tr>
+        <tr><td>Leertaste</td><td>Springen (gedrückt halten = höher)</td></tr>
+        <tr><td>Linksklick</td><td>Gadget einsetzen · Rechtsklick: immer Netz</td></tr>
+        <tr><td>1 2 3 4</td><td>Netz · Scanner · Köder · Greifhaken</td></tr>
+        <tr><td>E</td><td>Hebel, Schalter, Versteck durchsuchen</td></tr>
+        <tr><td>F</td><td>Scheuchen (nur Treiber)</td></tr>
+        <tr><td>Q / Mausrad-Klick</td><td>Ping für dein Team</td></tr>
+        <tr><td>T</td><td>Rollen tauschen (Treiber ⇄ Fänger)</td></tr>
+        <tr><td>Esc</td><td>Menü</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Verbindung -->
+  <div id="conn" class="conn hidden"></div>
+
+  <!-- Level geschafft -->
+  <section id="complete" class="screen overlay hidden">
+    <div class="panel center">
+      <div id="cStars" class="stars"></div>
+      <h2 id="cTitle"></h2>
+      <p id="cTime"></p>
+      <ul id="cUnlocks" class="unlocks"></ul>
+      <p class="small">Fortschritt ist für euch beide gespeichert.</p>
+      <div class="row">
+        <button id="cMenu" class="ghost">Levelwahl</button>
+        <button id="cAgain">Nochmal</button>
+        <button id="cNext" class="primary">Nächstes Level ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pause -->
+  <section id="pause" class="screen overlay hidden">
+    <div class="panel center">
+      <h2>Pause</h2>
+      <p class="small">Das Spiel läuft für deinen Partner weiter.</p>
+      <div class="col">
+        <button id="pResume" class="primary">Weiterspielen</button>
+        <button id="pLobby">Zur Levelwahl (für beide)</button>
+        <button id="pLeave" class="ghost">Raum verlassen</button>
+      </div>
+      <div class="settings">
+        <label>Maus-Empfindlichkeit <input id="sSens" type="range" min="0.3" max="2.5" step="0.1" /></label>
+        <label>Effekte <input id="sSfx" type="range" min="0" max="1" step="0.05" /></label>
+        <label>Musik <input id="sMusic" type="range" min="0" max="1" step="0.05" /></label>
+        <label class="chk"><input id="sInvert" type="checkbox" /> Maus-Y invertieren</label>
+      </div>
+    </div>
+  </section>
+
+  <!-- Credits -->
+  <section id="credits" class="screen overlay hidden">
+    <div class="panel center">
+      <h2>Credits</h2>
+      <p>Spielidee, Code, Level, Musik &amp; Sounds: für PinkBro gebaut.<br />Figuren: PinkBro, Bucko, MinTzy und die Bro-Varianten aus dem PinkBro-Fundus – als Voxel-Figuren aus den Original-Pixelgrafiken erzeugt.</p>
+      <p>3D-Technik: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT-Lizenz). Alle Texturen, Klänge und Musik werden prozedural im Browser erzeugt.</p>
+      <button id="credClose" class="primary">Schließen</button>
+    </div>
+  </section>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

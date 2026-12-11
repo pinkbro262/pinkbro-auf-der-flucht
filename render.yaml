@@ -1,0 +1,14 @@
+# Render-Blueprint für den Koop-Server (WebSocket, kostenloser Plan).
+services:
+  - type: web
+    name: pinkbro-flucht
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --omit=dev
+    startCommand: node server/server.js
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 20
