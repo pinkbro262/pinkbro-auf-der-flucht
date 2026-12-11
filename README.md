@@ -2,7 +2,7 @@
 
 Ein 3D-Koop-Plattformspiel für zwei Personen im Browser. Die PinkBros sind ausgebüxt – jagt sie gemeinsam durch **20 Level in fünf Welten** mit Fangnetz, Scanner, Köder und Greifhaken.
 
-- **Spielen:** https://GITHUB_USER.github.io/pinkbro-auf-der-flucht/
+- **Spielen:** https://pinkbro262.github.io/pinkbro-auf-der-flucht/
 - **Koop-Server:** läuft separat (Render, WebSocket über WSS)
 
 ## So spielt ihr zu zweit
