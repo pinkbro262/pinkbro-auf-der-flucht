@@ -47,9 +47,12 @@ function overlaps(p, hw, h, b) {
 export function stepBody(body, dt, world, t, gates, solidsCache) {
   const solids = solidsCache || solidsAt(world, t, gates);
   // Mitfahren auf beweglicher Plattform
+  // Mitfahren: um genau die Strecke, die die Plattform seit dem letzten Schritt
+  // zurückgelegt hat (nicht t-dt: dt kann gekappt sein, die Uhr nachgeführt werden).
   if (body.onGround && body.ground && body.ground.mover) {
     const m = body.ground.mover;
-    const a = moverOffset(m, t - dt), b = moverOffset(m, t);
+    const last = body.rideT !== undefined && body.rideM === m && Math.abs(t - body.rideT) < 2 ? body.rideT : t - dt;
+    const a = moverOffset(m, last), b = moverOffset(m, t);
     body.p[0] += b[0] - a[0];
     body.p[1] += b[1] - a[1];
     body.p[2] += b[2] - a[2];
@@ -83,6 +86,16 @@ export function stepBody(body, dt, world, t, gates, solidsCache) {
             body.v[1] = Math.min(0, body.v[1]);
           }
         } else {
+          // Bewegliche Plattform ist in die Figur hineingefahren (oder man landet knapp
+          // daneben): oben draufsetzen statt seitlich wegschieben bzw. durchfallen.
+          if (b.mover && body.v[1] <= 0.5 && b.max[1] - body.p[1] <= 0.9 && b.max[1] - body.p[1] > 0) {
+            const old = body.p[1];
+            body.p[1] = b.max[1];
+            let free = true;
+            for (const c of solids) if (c !== b && overlaps(body.p, body.hw, body.h, c)) { free = false; break; }
+            if (free) { body.v[1] = Math.max(0, body.v[1]); body.onGround = true; body.ground = b; continue; }
+            body.p[1] = old;
+          }
           // Stufenhilfe: kleine Kanten (<= 0.45) automatisch hochsteigen
           const stepUp = b.max[1] - body.p[1];
           if ((wasGround || body.onGround) && stepUp > 0 && stepUp <= 0.45 && !b.bounce) {
@@ -101,6 +114,8 @@ export function stepBody(body, dt, world, t, gates, solidsCache) {
       }
     }
   }
+  if (body.onGround && body.ground && body.ground.mover) { body.rideT = t; body.rideM = body.ground.mover; }
+  else { body.rideT = undefined; body.rideM = null; }
   return solids;
 }
 

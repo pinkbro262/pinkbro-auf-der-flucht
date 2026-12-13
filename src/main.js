@@ -17,6 +17,7 @@ let link = null;
 let room = null;
 let myPid = 0;
 let selected = 0;
+let lastLvClick = { id: -1, at: 0 };
 let inGame = false;
 
 const netProxy = { send: (m) => link && link.send(m) };
@@ -166,8 +167,16 @@ function renderLobby() {
     const d = prog.done[l.id];
     return `<button class="lv ${open ? '' : 'locked'} ${l.id === selected ? 'sel' : ''}" data-id="${l.id}" ${open ? '' : 'disabled'}><b>${l.code}</b>${open ? esc(l.name) : '🔒 gesperrt'}<div class="s">${d ? '★'.repeat(d.stars) + '☆'.repeat(3 - d.stars) : '&nbsp;'}</div></button>`;
   }).join('')}</div>`).join('');
-  for (const b of document.querySelectorAll('.lv')) b.onclick = () => { if (b.disabled) return; sfx.click(); link.send({ t: 'select', levelId: +b.dataset.id }); };
-  for (const b of document.querySelectorAll('.lv')) b.ondblclick = () => { if (b.disabled) return; link.send({ t: 'start', levelId: +b.dataset.id }); };
+  // Klick wählt, zweiter Klick aufs selbe Level kurz danach startet es (das Raster wird
+  // beim Auswählen neu gezeichnet, daher kein natives dblclick).
+  for (const b of document.querySelectorAll('.lv')) b.onclick = (e) => {
+    if (b.disabled) return;
+    const id = +b.dataset.id, now = performance.now();
+    sfx.click();
+    if (e.detail >= 2 || (lastLvClick.id === id && now - lastLvClick.at < 450)) { lastLvClick.id = -1; link.send({ t: 'start', levelId: id }); return; }
+    lastLvClick = { id, at: now };
+    link.send({ t: 'select', levelId: id });
+  };
   // Info
   const L = LEVELS[selected];
   const counts = {};
