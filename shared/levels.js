@@ -21,7 +21,7 @@ class B {
     this.solids.push(b);
     return b;
   }
-  pad(x, z, top, power = 19) { const b = this.plat(x, z, 1.8, 1.8, top + 0.25, { h: 0.5, mat: 'pad', bounce: power }); return b; }
+  pad(x, z, top, power = 19, o = {}) { const b = this.plat(x, z, 1.8, 1.8, top + 0.25, { h: 0.5, mat: 'pad', bounce: power }); if (o.fun) b.fun = true; return b; } // fun: nur zum Hüpfen, führt nirgends hin
   mover(w, d, path, period, o = {}) {
     const [x, top, z] = path[0];
     const h = o.h ?? 0.6;
@@ -218,7 +218,7 @@ L(1, 'Schirmparade', 'VoltyBro rast über die Promenade. Druckplatte öffnet den
   b.spawn = [0, 0.5, 0];
   b.plat(0, -18, 12, 48, 0.5, { h: 2, mat: 'plank' });
   b.plat(-14, -18, 16, 48, 0, { h: 2, mat: 'sand' });
-  for (let i = 0; i < 5; i++) { if (i !== 3) b.d('umbrella', -15, 0, -2 - i * 8); b.pad(-9, -4 - i * 8, 0, 17); }
+  for (let i = 0; i < 5; i++) { if (i !== 3) b.d('umbrella', -15, 0, -2 - i * 8); b.pad(-9, -4 - i * 8, 0, 20, { fun: i < 2 }); }
   b.plat(-14, -30, 5, 5, 5.5, { h: 0.5, mat: 'cloth' });
   b.perch(-14, 5.5, -30);
   b.bot('volty', 2, 0.5, -20, { r: 20 });
@@ -491,24 +491,39 @@ L(4, 'Ballonhafen', 'Wolkeninseln und Ballonfähren. Haken bringen euch zu den h
   b.d('balloon', 6, 8, 6); b.d('balloon', -8, 10, -20); b.d('balloon', 20, 14, -30);
 });
 
-L(4, 'Wetterturm', 'Ein Turm aus Wolken und Windrädern. Sprungpolster tragen euch hoch.', 240, (b) => {
+L(4, 'Wetterturm', 'Ein Turm aus Wolken und Windrädern. Sprungpolster tragen euch hoch – das letzte gibt erst der Doppelschalter frei.', 240, (b) => {
   b.spawn = [0, 2, 8];
   b.plat(0, 4, 16, 16, 2, { h: 3, mat: 'cloudp' });
+  // Stufen [x, top, z] – jede 6×6 groß. Polster sitzt am Rand Richtung nächster Stufe,
+  // seine Kraft reicht sicher für den Höhenunterschied (+1,6 m Reserve).
   const steps = [[8, 7, -2], [12, 11, -10], [4, 15, -16], [-6, 18, -12], [-10, 21, -2], [-2, 24, 4]];
-  b.pad(6, 0, 2, 17);
-  steps.forEach(([x, y, z], i) => { b.plat(x, z, 6, 6, y, { h: 1.2, mat: i % 2 ? 'gold' : 'cloudp' }); if (i < 5) b.pad(x + 1.5, z + 1.5, y, 16); });
+  const top = [0, 28, -6];
+  const padToward = (fx, fy, fz, tx, ty, tz, reach = 1.6) => {
+    const dx = tx - fx, dz = tz - fz, l = Math.hypot(dx, dz) || 1;
+    const px = fx + (dx / l) * reach, pz = fz + (dz / l) * reach;
+    const power = Math.ceil(Math.sqrt(2 * 28 * (ty - fy + 1.6)));
+    b.pad(px, pz, fy, power);
+    return [px, pz];
+  };
+  // Vom Boden: Polster neben (nicht unter) der ersten Stufe
+  b.pad(3, 3.5, 2, Math.ceil(Math.sqrt(2 * 28 * (7 - 2 + 1.6))));
+  steps.forEach(([x, y, z], i) => {
+    b.plat(x, z, 6, 6, y, { h: 1.2, mat: i % 2 ? 'gold' : 'cloudp' });
+    const next = steps[i + 1] || top;
+    const [px, pz] = padToward(x, y, z, next[0], next[1], next[2]);
+    if (i === steps.length - 1) b.gate('wetter', px, pz, 2.2, 2.2, y + 0.3, y + 3); // Deckel über dem letzten Polster
+  });
   b.cp(-6, 18, -12);
-  b.plat(0, -6, 10, 10, 28, { h: 1, mat: 'gold' });
-  b.d('windmill', 0, 28, -6);
+  b.plat(top[0], top[2], 10, 10, top[1], { h: 1, mat: 'gold' });
+  b.d('windmill', 0, 28, -8);
   b.perch(3, 28, -8);
   b.bot('astro', 3, 28, -8, { r: 20 });
   b.bot('gruen', 8, 7, -2, { r: 14 }); b.bot('gruen', -10, 21, -2, { r: 14 });
-  b.hide(4, 15, -17, 'cloud'); b.hide(-2, 2, 0, 'cloud');
+  b.hide(4, 15, -17.5, 'cloud'); b.hide(-2, 2, 0, 'cloud');
   b.bot('shroomy', 4, 15, -16, { r: 8 });
   b.bot('blau', -2, 2, 0, { hide: 1, r: 8 });
-  b.sw('a', 'dual', 12, 11, -11, 'wetter', { label: 'Schalter A' });
-  b.sw('b', 'dual', -10, 21, -3, 'wetter', { label: 'Schalter B' });
-  b.gate('wetter', -1.5, 0.5, 3, 3, 25.5, 26, true);
+  b.sw('a', 'dual', -11.5, 21, -3.5, 'wetter', { label: 'Schalter A' });
+  b.sw('b', 'dual', -3.5, 24, 5.5, 'wetter', { label: 'Schalter B' });
   b.anchor(-4, 30, -2);
 });
 

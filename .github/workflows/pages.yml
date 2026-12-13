@@ -27,7 +27,7 @@ jobs:
       - name: Level- und Spiellogik prüfen
         run: |
           npm run check
-          node scripts/sim-test.mjs && node scripts/mover-test.mjs
+          node scripts/sim-test.mjs && node scripts/mover-test.mjs && node scripts/pad-test.mjs
       - name: Spiel bauen
         env:
           # Adresse des Koop-Servers (WSS). Überschreibbar über die Repository-Variable SERVER_URL.

@@ -98,7 +98,7 @@ export function stepBody(body, dt, world, t, gates, solidsCache) {
           }
           // Stufenhilfe: kleine Kanten (<= 0.45) automatisch hochsteigen
           const stepUp = b.max[1] - body.p[1];
-          if ((wasGround || body.onGround) && stepUp > 0 && stepUp <= 0.45 && !b.bounce) {
+          if ((wasGround || body.onGround) && stepUp > 0 && stepUp <= 0.45 && (!b.bounce || body.padStep)) { // Spieler laufen auch auf Sprungpolster (federt im nächsten Schritt)
             const old = body.p[1];
             body.p[1] = b.max[1] + 0.001;
             let free = true;

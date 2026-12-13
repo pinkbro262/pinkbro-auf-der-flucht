@@ -137,7 +137,7 @@ export class Game {
     this.view = new LevelView(this.scene, this.level);
     const sp = this.level.spawn;
     const off = this.mySlot === 1 ? 1.4 : -1.4;
-    this.me = { body: { p: [sp[0] + off, sp[1] + 0.1, sp[2]], v: [0, 0, 0], hw: PLAYER.hw, h: PLAYER.h, onGround: false }, yaw: Math.PI, anim: 0, coyote: 0, jumpBuf: 0, hook: null, cp: 0, lastGround: true, netSwing: 0, gadgetCd: {} };
+    this.me = { body: { p: [sp[0] + off, sp[1] + 0.1, sp[2]], v: [0, 0, 0], hw: PLAYER.hw, h: PLAYER.h, onGround: false, padStep: true }, yaw: Math.PI, anim: 0, coyote: 0, jumpBuf: 0, hook: null, cp: 0, lastGround: true, netSwing: 0, gadgetCd: {} };
     this.cam.yaw = 0; this.cam.pitch = 0.32;
     this.meMesh = makeCharacter(CHARACTERS[this.mySlot].sprite, 1.7);
     this.scene.add(this.meMesh);
